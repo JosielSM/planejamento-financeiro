@@ -13,7 +13,10 @@
   },
   "vars": {
     "NODE_ENV": "production",
-    "APP_VERSION": "3.3.1"
+    "APP_VERSION": "3.4.0"
+  },
+  "ai": {
+    "binding": "AI"
   },
   "hyperdrive": [
     {

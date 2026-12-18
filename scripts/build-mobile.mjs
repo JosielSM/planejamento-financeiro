@@ -35,6 +35,7 @@ const parts = {
   transactions: "screens/transactions.html",
   insights: "screens/insights.html",
   records: "screens/records.html",
+  assistant: "partials/assistant.html",
   goalModal: "modals/goal.html",
   transactionModal: "modals/transaction.html",
   exportModal: "modals/export.html",

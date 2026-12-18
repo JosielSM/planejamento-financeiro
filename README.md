@@ -10,6 +10,8 @@ Aplicação web para controle financeiro pessoal, com autenticação individual,
 - Resumo mensal de ganhos, despesas, saldo e médias diárias.
 - Meta diária de ganhos.
 - Metas financeiras com depósitos, progresso e histórico de conclusões.
+- Assistente financeiro flutuante com comandos por voz ou texto para registrar ganhos, despesas, metas, depósitos e consultar resumos, usando reconhecimento nativo no Android e reconhecimento do navegador no PWA.
+- Interpretação com Workers AI quando online, confirmação obrigatória antes de qualquer gravação e compreensão local dos comandos principais quando offline.
 - Categorias padrão e categorias personalizadas.
 - Análise das despesas por categoria.
 - Exportação de relatórios em PDF e Excel.
@@ -23,6 +25,7 @@ Aplicação web para controle financeiro pessoal, com autenticação individual,
 - Cache local separado por usuário e fila de sincronização automática para alterações feitas sem conexão.
 - Persistência no PostgreSQL/Neon por meio de uma API Express executada em Cloudflare Workers.
 - Hyperdrive entre a Cloudflare e o Neon para conexões PostgreSQL estáveis e eficientes.
+- Workers AI com saída estruturada para interpretar comandos financeiros sem dar acesso direto ao banco de dados.
 - Hospedagem exclusiva na Cloudflare Workers, sem hibernação do servidor.
 
 ## Documentação completa

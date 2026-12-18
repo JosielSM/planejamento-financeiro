@@ -18,7 +18,7 @@ const publicDirectory = isCloudflareWorker ? "" : join(projectRoot, "public");
 const viewsDirectory = isCloudflareWorker ? "" : join(moduleDirectory, "views");
 const androidApkPath = isCloudflareWorker ? "" : join(projectRoot, "downloads", "planejamento-financeiro.apk");
 const packageMetadata = isCloudflareWorker
-  ? { version: runtimeEnv.APP_VERSION || "3.3.1" }
+  ? { version: runtimeEnv.APP_VERSION || "3.4.0" }
   : JSON.parse(readFileSync(join(projectRoot, "package.json"), "utf8"));
 
 function loadView(relativePath) {
@@ -34,6 +34,7 @@ const indexDocument = isCloudflareWorker ? "" : Object.entries({
   transactions: "screens/transactions.html",
   insights: "screens/insights.html",
   records: "screens/records.html",
+  assistant: "partials/assistant.html",
   goalModal: "modals/goal.html",
   transactionModal: "modals/transaction.html",
   exportModal: "modals/export.html",
@@ -458,6 +459,73 @@ async function findSavingsGoal(id, userId) {
   return result.rows[0] ? mapSavingsGoal(result.rows[0]) : null;
 }
 
+const assistantActionSchema = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    intent: {
+      type: "string",
+      enum: [
+        "create_transaction",
+        "create_goal",
+        "deposit_goal",
+        "set_daily_goal",
+        "summary_today",
+        "summary_month",
+        "navigate",
+        "unknown",
+      ],
+    },
+    transactionType: { type: "string", enum: ["income", "expense", ""] },
+    amount: { type: "number", minimum: 0 },
+    description: { type: "string", maxLength: 120 },
+    category: { type: "string", maxLength: 40 },
+    frequency: { type: "string", enum: ["daily", "monthly", "occasional", ""] },
+    date: { type: "string", maxLength: 10 },
+    note: { type: "string", maxLength: 180 },
+    goalName: { type: "string", maxLength: 80 },
+    targetAmount: { type: "number", minimum: 0 },
+    tab: { type: "string", enum: ["inicio", "novo", "metas", "destino", "registros", ""] },
+    reply: { type: "string", maxLength: 240 },
+  },
+  required: [
+    "intent", "transactionType", "amount", "description", "category", "frequency",
+    "date", "note", "goalName", "targetAmount", "tab", "reply",
+  ],
+};
+
+function extractAssistantJson(result) {
+  const raw = result?.response ?? result?.result?.response ?? result;
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) return raw;
+  if (typeof raw !== "string") throw new Error("Resposta da IA em formato inesperado");
+  const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  return JSON.parse(cleaned);
+}
+
+function normalizeAssistantAction(value) {
+  const allowedIntents = new Set(assistantActionSchema.properties.intent.enum);
+  const allowedTypes = new Set(["income", "expense"]);
+  const allowedFrequencies = new Set(["daily", "monthly", "occasional"]);
+  const allowedTabs = new Set(["inicio", "novo", "metas", "destino", "registros"]);
+  const intent = allowedIntents.has(value?.intent) ? value.intent : "unknown";
+  const amount = Number(value?.amount);
+  const targetAmount = Number(value?.targetAmount);
+  return {
+    intent,
+    transactionType: allowedTypes.has(value?.transactionType) ? value.transactionType : "",
+    amount: Number.isFinite(amount) && amount > 0 ? Math.round(amount * 100) / 100 : 0,
+    description: String(value?.description || "").trim().slice(0, 120),
+    category: String(value?.category || "").trim().slice(0, 40),
+    frequency: allowedFrequencies.has(value?.frequency) ? value.frequency : "occasional",
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(value?.date || "")) ? String(value.date) : "",
+    note: String(value?.note || "").trim().slice(0, 180),
+    goalName: String(value?.goalName || "").trim().slice(0, 80),
+    targetAmount: Number.isFinite(targetAmount) && targetAmount > 0 ? Math.round(targetAmount * 100) / 100 : 0,
+    tab: allowedTabs.has(value?.tab) ? value.tab : "",
+    reply: String(value?.reply || "").trim().slice(0, 240),
+  };
+}
+
 app.get("/api/health", async (_request, response) => {
   if (!pool) {
     response.json({ ok: true, database: "not_configured", firebase: firebaseServerConfigured ? "configured" : "not_configured" });
@@ -490,6 +558,84 @@ app.get("/api/auth/me", async (request, response) => {
     console.error("Erro ao carregar usuario autenticado:", error);
     if (!response.headersSent) {
       response.status(500).json({ error: "Nao foi possivel carregar sua conta" });
+    }
+  }
+});
+
+app.post("/api/assistant/interpret", async (request, response) => {
+  try {
+    const user = await requireAuth(request, response);
+    if (!user) return;
+    if (!runtimeEnv.AI?.run) {
+      response.status(503).json({ error: "Assistente de IA temporariamente indisponivel" });
+      return;
+    }
+
+    const message = String(request.body.message || "").trim();
+    if (!message || message.length > 500) {
+      response.status(400).json({ error: "Envie um comando entre 1 e 500 caracteres" });
+      return;
+    }
+
+    const today = /^\d{4}-\d{2}-\d{2}$/.test(String(request.body.today || ""))
+      ? String(request.body.today)
+      : new Date().toISOString().slice(0, 10);
+    const goals = Array.isArray(request.body.goals)
+      ? request.body.goals
+        .slice(0, 30)
+        .map((goal) => String(goal?.name || "").trim().slice(0, 80))
+        .filter(Boolean)
+      : [];
+
+    const systemPrompt = `Você interpreta comandos financeiros em português brasileiro para um aplicativo de finanças pessoais.
+Hoje é ${today}. Converta o pedido em exatamente uma ação estruturada.
+
+Ações permitidas:
+- create_transaction: registrar ganho ou despesa. Preencha transactionType, amount, description, category, frequency e date.
+- create_goal: criar meta. Preencha goalName e targetAmount.
+- deposit_goal: guardar dinheiro em uma meta existente. Preencha goalName e amount.
+- set_daily_goal: definir meta diária de ganho. Preencha amount.
+- summary_today ou summary_month: consultar resumo. Não invente valores; o aplicativo calculará.
+- navigate: abrir uma tela; use tab inicio, novo, metas, destino ou registros.
+- unknown: pedido incompleto, ambíguo, destrutivo, aconselhamento financeiro ou ação não permitida.
+
+Regras:
+- Nunca autorize exclusão, transferência bancária, compra, investimento, empréstimo ou movimentação externa.
+- Não dê recomendação de investimento e não invente dados.
+- Valores estão em reais. "50" significa 50, não 0,50.
+- Use occasional quando a frequência não for dita. Use ${today} quando a data não for dita.
+- Categorias sugeridas para ganhos: Trabalho, Freelance, Venda, Extra, Outro ganho.
+- Categorias sugeridas para despesas: Aluguel, Luz, Agua, Wifi, Comida, Mercado, Transporte, Saude, Lazer, Outro gasto.
+- Metas disponíveis: ${goals.length ? goals.join(", ") : "nenhuma"}.
+- Se faltar valor, tipo ou nome indispensável, retorne unknown e explique em reply o que falta.
+- Todos os campos não utilizados devem ser string vazia ou zero.`;
+
+    const aiResult = await runtimeEnv.AI.run(
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      {
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: message },
+        ],
+        temperature: 0,
+        max_tokens: 420,
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: "financial_command",
+            strict: true,
+            schema: assistantActionSchema,
+          },
+        },
+      },
+    );
+
+    response.setHeader("Cache-Control", "no-store");
+    response.json({ action: normalizeAssistantAction(extractAssistantJson(aiResult)) });
+  } catch (error) {
+    console.error("Erro ao interpretar comando do assistente:", error);
+    if (!response.headersSent) {
+      response.status(503).json({ error: "Nao foi possivel interpretar o comando agora" });
     }
   }
 });

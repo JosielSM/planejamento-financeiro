@@ -23,6 +23,7 @@ Cloudflare Worker
   ├─ Express
   ├─ Helmet
   ├─ Assets estáticos
+  ├─ Workers AI para interpretar comandos do assistente
   ├─ Validação pela API Firebase Identity Toolkit
   └─ API REST
           │
@@ -74,6 +75,7 @@ No iPhone, o mesmo projeto funciona como PWA: o Safari registra `service-worker.
 | PostgreSQL | Banco relacional. |
 | Neon | Hospedagem PostgreSQL usada em produção. |
 | Cloudflare Workers | Hospedagem da API e dos assets estáticos. |
+| Cloudflare Workers AI | Interpretação estruturada dos comandos de texto e voz do assistente financeiro. |
 | Hyperdrive | Pool e aceleração das conexões entre Worker e Neon. |
 | Firebase Identity Toolkit | Verificação de token e exclusão da credencial autenticada. |
 | Helmet | Cabeçalhos de segurança e Content Security Policy. |
@@ -86,6 +88,7 @@ No iPhone, o mesmo projeto funciona como PWA: o Safari registra `service-worker.
 |---|---|
 | Firebase Web Compat 12.16.0 | Autenticação no navegador, instalada pelo npm e servida pela própria aplicação. |
 | Capacitor 8 | Contêiner nativo e projeto Android. |
+| Capgo Speech Recognition 8 | Reconhecimento de voz nativo no aplicativo Android. |
 | jsPDF 4.2.1 | Geração de PDF. |
 | jsPDF AutoTable 5.0.8 | Tabelas no PDF. |
 | ExcelJS 4.4.0 | Geração de arquivos XLSX. |
@@ -105,7 +108,8 @@ planejamento-financeiro/
 │  │  ├─ transactions.css
 │  │  ├─ dialogs.css
 │  │  ├─ responsive.css
-│  │  └─ themes.css
+│  │  ├─ themes.css
+│  │  └─ assistant.css
 │  └─ js/
 │     ├─ 00-runtime.js
 │     ├─ 01-foundation.js
@@ -115,7 +119,9 @@ planejamento-financeiro/
 │     ├─ 05-reports.js
 │     ├─ 06-goal-form.js
 │     ├─ 07-events.js
-│     └─ 08-platform.js
+│     ├─ 08-platform.js
+│     ├─ 09-auth-action.js
+│     └─ 10-assistant.js
 │  ├─ icons/
 │  │  ├─ icon-192.png
 │  │  ├─ icon-512.png
@@ -142,6 +148,7 @@ planejamento-financeiro/
 │     │  └─ system-dialog.html
 │     └─ partials/
 │        ├─ topbar.html
+│        ├─ assistant.html
 │        └─ scripts.html
 ├─ worker/
 │  └─ index.mjs           Entrada e roteamento do Cloudflare Worker
@@ -182,7 +189,9 @@ Os módulos são scripts clássicos e compartilham o mesmo ambiente global. A nu
 6. `05-reports.js`: PDF, Excel e gráficos dos relatórios.
 7. `06-goal-form.js`: formulário de criação e edição de metas.
 8. `07-events.js`: eventos, inicialização, reconexão e retomada online.
-9. `08-platform.js`: remove instalações e caches legados do antigo PWA.
+9. `08-platform.js`: registra o PWA, orienta a instalação e verifica atualizações do aplicativo Android.
+10. `09-auth-action.js`: conclui ações de autenticação abertas pelos links enviados por e-mail.
+11. `10-assistant.js`: controla a bolha de IA, voz, interpretação local, confirmações e execução segura das ações financeiras.
 
 Alterar essa ordem pode fazer um módulo tentar usar variáveis ou funções que ainda não foram declaradas.
 
@@ -1302,7 +1311,32 @@ A versão 3.3.1 reforça a permanência da sessão autenticada. O Firebase Auth 
 
 As chamadas à API agora renovam o token Firebase e repetem uma vez a requisição quando recebem `401`. Se o serviço remoto de validação estiver indisponível ou demorar além do limite, o servidor responde `503`, sem confundir falha temporária de conexão com credencial inválida. Enquanto a conexão é recuperada, a interface preserva a conta aberta e usa os dados locais; alterações continuam protegidas na fila de sincronização. O Android usa `versionCode 29`, `versionName 3.3.1`, e o cache PWA usa `planejamento-financeiro-pwa-v3.3.1`.
 
-### 38.26 Hospedagem definitiva
+### 38.26 Versão 3.4.0 — assistente financeiro por voz e texto
+
+A versão 3.4.0 adiciona um assistente financeiro flutuante dentro da área autenticada. A interface aparece como uma bolha suspensa acima da navegação e abre um painel de conversa adaptado a computador, PWA e Android. O usuário pode digitar um pedido ou usar o botão de microfone, sempre com o idioma `pt-BR`. O Android Capacitor usa `@capgo/capacitor-speech-recognition` 8 e o reconhecedor nativo do sistema; navegador e PWA usam `SpeechRecognition` ou `webkitSpeechRecognition`. Quando o reconhecimento de voz não está disponível, o campo de texto continua funcionando normalmente.
+
+O assistente reconhece e executa, após confirmação, as seguintes intenções:
+
+- registrar ganho;
+- registrar despesa;
+- criar meta financeira;
+- adicionar depósito a uma meta ativa;
+- definir a meta diária de ganhos;
+- mostrar o resumo de ganhos, despesas e resultado de hoje;
+- mostrar o resumo do mês selecionado;
+- navegar para Início, Registrar, Metas, Destino ou Registros.
+
+O cliente envia somente o texto do comando, a data local e os nomes das metas ativas para `POST /api/assistant/interpret`. A rota exige o mesmo token Firebase das demais APIs e usa o binding `AI` do Cloudflare Workers. O modelo devolve JSON limitado por um schema com intenções e campos previamente autorizados. O servidor normaliza novamente a resposta, limita tamanhos, rejeita comandos maiores que 500 caracteres e nunca entrega à IA uma função de escrita no banco.
+
+A execução ocorre exclusivamente no navegador depois da interpretação. Antes de criar um lançamento, uma meta, um depósito ou alterar a meta diária, o sistema abre a confirmação padrão contendo tipo, valor, descrição ou meta. Cancelar a confirmação não modifica o estado. Ações destrutivas, transferências, compras, empréstimos e decisões de investimento não fazem parte das intenções permitidas. Exclusões continuam disponíveis somente nas telas específicas e com suas próprias confirmações.
+
+Quando não existe conexão ou o serviço de IA está indisponível, `10-assistant.js` ativa um interpretador local para frases comuns em português. Esse modo reconhece valores numéricos, ganhos, despesas, categorias frequentes, criação e depósito em metas, resumo e navegação. O salvamento reutiliza `createTransaction()`, `createSavingsGoal()`, `addSavingsDeposit()` e `saveSetting()`, portanto mantém UUIDs, prevenção de duplicidade, cache por usuário, feedback imediato e fila offline já existentes.
+
+Os dados financeiros permanentes continuam no Neon. O Workers AI apenas interpreta um comando por solicitação e não recebe acesso ao PostgreSQL, ao Hyperdrive ou às funções de exclusão. Segundo a documentação do modelo usado no Workers AI, a inferência tem retenção zero de dados. O Android adiciona a permissão `RECORD_AUDIO`; o navegador ou WebView ainda solicita ao usuário a autorização de microfone no primeiro uso.
+
+Os arquivos principais desta versão são `src/views/partials/assistant.html`, `public/css/assistant.css`, `public/js/10-assistant.js` e `scripts/test-assistant-contract.mjs`. O `wrangler.jsonc` declara `"ai": { "binding": "AI" }`, e o service worker inclui os novos recursos no shell offline. O Android usa `versionCode 30`, `versionName 3.4.0`, e o cache PWA usa `planejamento-financeiro-pwa-v3.4.0`.
+
+### 38.27 Hospedagem definitiva
 
 A aplicação utiliza exclusivamente a Cloudflare Workers. Um rollback de versão pode ser feito com `wrangler rollback`; essa operação não altera nem copia os dados do Neon. Não existe configuração de hospedagem alternativa no repositório.
 

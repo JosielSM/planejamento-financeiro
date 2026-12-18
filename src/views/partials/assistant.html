@@ -1,0 +1,59 @@
+<section class="ai-assistant" id="aiAssistant" aria-label="Assistente financeiro">
+  <button
+    class="ai-assistant-bubble"
+    id="aiAssistantBubble"
+    type="button"
+    aria-label="Abrir assistente financeiro"
+    aria-expanded="false"
+    aria-controls="aiAssistantPanel"
+  >
+    <span class="ai-assistant-pulse" aria-hidden="true"></span>
+    <i data-lucide="sparkles" aria-hidden="true"></i>
+  </button>
+
+  <div class="ai-assistant-panel" id="aiAssistantPanel" role="dialog" aria-modal="false" aria-labelledby="aiAssistantTitle" hidden>
+    <header class="ai-assistant-heading">
+      <span class="ai-assistant-avatar" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+      <div>
+        <strong id="aiAssistantTitle">Assistente financeiro</strong>
+        <small>Fale ou digite o que deseja registrar</small>
+      </div>
+      <button class="ai-assistant-close" id="aiAssistantClose" type="button" aria-label="Fechar assistente">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="ai-assistant-messages" id="aiAssistantMessages" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="ai-message assistant">
+        <span>Olá! Posso registrar gastos, ganhos, metas e depósitos ou mostrar seus resumos financeiros.</span>
+      </div>
+    </div>
+
+    <div class="ai-assistant-suggestions" aria-label="Sugestões de comandos">
+      <button type="button" data-assistant-suggestion="Gastei 50 reais no mercado hoje">Registrar gasto</button>
+      <button type="button" data-assistant-suggestion="Recebi 500 reais de trabalho hoje">Registrar ganho</button>
+      <button type="button" data-assistant-suggestion="Crie uma meta chamada Viagem no valor de 3000 reais">Criar meta</button>
+    </div>
+
+    <p class="ai-assistant-status" id="aiAssistantStatus" role="status" hidden></p>
+
+    <form class="ai-assistant-form" id="aiAssistantForm">
+      <label class="sr-only" for="aiAssistantInput">Comando para o assistente</label>
+      <input
+        id="aiAssistantInput"
+        type="text"
+        maxlength="500"
+        autocomplete="off"
+        placeholder="Ex: gastei 35 reais no almoço"
+        required
+      />
+      <button class="ai-assistant-microphone" id="aiAssistantMicrophone" type="button" aria-label="Falar comando">
+        <i data-lucide="mic" aria-hidden="true"></i>
+      </button>
+      <button class="ai-assistant-send" id="aiAssistantSend" type="submit" aria-label="Enviar comando">
+        <i data-lucide="send" aria-hidden="true"></i>
+      </button>
+    </form>
+    <small class="ai-assistant-privacy">A IA sempre pede sua confirmação antes de alterar dados.</small>
+  </div>
+</section>

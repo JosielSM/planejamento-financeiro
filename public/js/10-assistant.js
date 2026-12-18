@@ -1,4 +1,5 @@
 const aiAssistant = document.querySelector("#aiAssistant");
+const aiAssistantBackdrop = document.querySelector("#aiAssistantBackdrop");
 const aiAssistantBubble = document.querySelector("#aiAssistantBubble");
 const aiAssistantPanel = document.querySelector("#aiAssistantPanel");
 const aiAssistantClose = document.querySelector("#aiAssistantClose");
@@ -150,6 +151,8 @@ function addAssistantMessage(text, kind = "assistant") {
 
 function setAssistantPanelOpen(open) {
   aiAssistantPanel.hidden = !open;
+  aiAssistantBackdrop.hidden = !open;
+  document.body.classList.toggle("assistant-open", open);
   aiAssistantBubble.setAttribute("aria-expanded", String(open));
   aiAssistantBubble.setAttribute("aria-label", open ? "Fechar assistente financeiro" : "Abrir assistente financeiro");
   if (open) {
@@ -481,6 +484,7 @@ function setupAssistantVoice() {
 
 if (aiAssistant) {
   aiAssistantBubble.addEventListener("click", () => setAssistantPanelOpen(aiAssistantPanel.hidden));
+  aiAssistantBackdrop.addEventListener("click", () => setAssistantPanelOpen(false));
   aiAssistantClose.addEventListener("click", () => setAssistantPanelOpen(false));
   aiAssistantForm.addEventListener("submit", (event) => {
     event.preventDefault();

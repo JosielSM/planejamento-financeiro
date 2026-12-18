@@ -18,12 +18,16 @@ assert.match(server, /normalizeAssistantAction\(extractAssistantJson\(aiResult\)
 assert.match(server, /Nunca autorize exclusão, transferência bancária, compra, investimento/);
 
 assert.match(view, /id="aiAssistantBubble"/);
+assert.match(view, /id="aiAssistantBackdrop"/);
+assert.match(view, /aria-modal="true"/);
 assert.match(view, /id="aiAssistantMicrophone"/);
 assert.match(view, /A IA sempre pede sua confirmação antes de alterar dados/);
 assert.match(layout, /href="\/css\/assistant\.css"/);
 assert.match(layout, /\{\{assistant\}\}/);
 assert.match(scripts, /src="\/js\/10-assistant\.js"/);
 assert.match(styles, /\.ai-assistant-bubble/);
+assert.match(styles, /\.ai-assistant-backdrop[\s\S]*background:\s*#03080edb/);
+assert.match(styles, /body\.assistant-open\s*\{\s*overflow:\s*hidden/);
 assert.match(styles, /@media \(max-width: 760px\)/);
 assert.match(styles, /prefers-reduced-motion/);
 
@@ -31,6 +35,8 @@ assert.match(client, /window\.SpeechRecognition \|\| window\.webkitSpeechRecogni
 assert.match(client, /Capacitor\?\.Plugins\?\.SpeechRecognition/);
 assert.match(client, /requestPermissions\(\)/);
 assert.match(client, /await askConfirmation\(/);
+assert.match(client, /aiAssistantBackdrop\.hidden = !open/);
+assert.match(client, /classList\.toggle\("assistant-open", open\)/);
 assert.match(client, /await createTransaction\(/);
 assert.match(client, /await createSavingsGoal\(/);
 assert.match(client, /await addSavingsDeposit\(/);

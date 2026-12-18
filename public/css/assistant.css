@@ -18,6 +18,28 @@
   pointer-events: none;
 }
 
+body.assistant-open { overflow: hidden; }
+
+.ai-assistant-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #03080edb;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: default;
+  pointer-events: auto;
+  animation: assistant-backdrop-in 180ms ease-out;
+}
+
+.ai-assistant-backdrop:hover,
+.ai-assistant-backdrop:active { transform: none; }
+
 .ai-assistant-bubble {
   position: relative;
   display: grid;
@@ -34,6 +56,7 @@
   cursor: pointer;
   pointer-events: auto;
   isolation: isolate;
+  z-index: 2;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -69,6 +92,7 @@
   color: var(--text);
   box-shadow: 0 24px 70px #03080e66;
   pointer-events: auto;
+  z-index: 2;
   transform-origin: bottom right;
   animation: assistant-panel-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -250,6 +274,11 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+@keyframes assistant-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @keyframes assistant-message-in {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
@@ -295,4 +324,5 @@
   .ai-assistant-status::before,
   .ai-assistant-microphone.listening { animation: none; }
   .ai-assistant-panel, .ai-message { animation: none; }
+  .ai-assistant-backdrop { animation: none; }
 }

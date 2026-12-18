@@ -1344,7 +1344,13 @@ No modo móvel, o conteúdo ocupa toda a largura útil, com espaçamento lateral
 
 O Android usa `versionCode 31`, `versionName 3.4.1`, e o cache PWA usa `planejamento-financeiro-pwa-v3.4.1`. A troca do identificador do cache faz o service worker baixar o CSS corrigido e remover a versão visual anterior.
 
-### 38.28 Hospedagem definitiva
+### 38.28 Versão 3.4.2 — foco visual no assistente
+
+A versão 3.4.2 adiciona uma camada escura e levemente desfocada sobre toda a aplicação quando o assistente financeiro é aberto. Somente o painel de conversa e a bolha permanecem acima dessa camada, eliminando a disputa visual com cartões, cabeçalho e navegação. A rolagem da tela principal é bloqueada enquanto o assistente está ativo.
+
+O painel passa a declarar `aria-modal="true"`. O usuário pode fechá-lo pelo botão X, pela tecla Escape, pela própria bolha ou tocando em qualquer área escurecida. A animação do fundo respeita a preferência do sistema por redução de movimento. O Android usa `versionCode 32`, `versionName 3.4.2`, e o cache PWA usa `planejamento-financeiro-pwa-v3.4.2`.
+
+### 38.29 Hospedagem definitiva
 
 A aplicação utiliza exclusivamente a Cloudflare Workers. Um rollback de versão pode ser feito com `wrangler rollback`; essa operação não altera nem copia os dados do Neon. Não existe configuração de hospedagem alternativa no repositório.
 

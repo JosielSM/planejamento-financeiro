@@ -15,6 +15,27 @@ let assistantBusy = false;
 let assistantRecognition = null;
 let assistantNativeSpeech = null;
 let assistantListening = false;
+let assistantViewportBaseline = 0;
+
+function assistantUsesTouchLayout() {
+  return window.matchMedia?.("(hover: none) and (pointer: coarse)").matches || window.innerWidth <= 760;
+}
+
+function updateAssistantViewport() {
+  if (!aiAssistant || aiAssistantPanel.hidden || !assistantUsesTouchLayout()) return;
+  const viewport = window.visualViewport;
+  const viewportHeight = viewport?.height || window.innerHeight;
+  const viewportTop = viewport?.offsetTop || 0;
+  const inputFocused = document.activeElement === aiAssistantInput;
+  if (!inputFocused) assistantViewportBaseline = Math.max(assistantViewportBaseline, viewportHeight);
+  const keyboardOpen = inputFocused && assistantViewportBaseline - viewportHeight > 120;
+  aiAssistant.style.setProperty("--assistant-viewport-height", `${Math.round(viewportHeight)}px`);
+  aiAssistant.style.setProperty("--assistant-viewport-top", `${Math.round(viewportTop)}px`);
+  aiAssistant.classList.toggle("keyboard-open", keyboardOpen);
+  requestAnimationFrame(() => {
+    aiAssistantMessages.scrollTop = aiAssistantMessages.scrollHeight;
+  });
+}
 
 function normalizeAssistantText(value) {
   return String(value || "")
@@ -156,11 +177,19 @@ function setAssistantPanelOpen(open) {
   aiAssistantBubble.setAttribute("aria-expanded", String(open));
   aiAssistantBubble.setAttribute("aria-label", open ? "Fechar assistente financeiro" : "Abrir assistente financeiro");
   if (open) {
+    assistantViewportBaseline = window.visualViewport?.height || window.innerHeight;
     refreshIcons();
-    setTimeout(() => aiAssistantInput.focus(), 60);
+    updateAssistantViewport();
+    if (!assistantUsesTouchLayout()) setTimeout(() => aiAssistantInput.focus(), 60);
   } else if (assistantListening) {
     if (assistantNativeSpeech) assistantNativeSpeech.forceStop?.({ timeout: 800 }).catch(() => {});
     else assistantRecognition?.stop();
+  }
+  if (!open) {
+    aiAssistantInput.blur();
+    aiAssistant.classList.remove("keyboard-open");
+    aiAssistant.style.removeProperty("--assistant-viewport-height");
+    aiAssistant.style.removeProperty("--assistant-viewport-top");
   }
 }
 
@@ -376,7 +405,7 @@ async function submitAssistantCommand(message) {
     addAssistantMessage("Não consegui concluir esse pedido. Tente novamente em instantes.", "error");
   } finally {
     setAssistantBusy(false);
-    aiAssistantInput.focus();
+    if (!assistantUsesTouchLayout()) aiAssistantInput.focus();
   }
 }
 
@@ -409,7 +438,8 @@ function setupAssistantVoice() {
         const result = await assistantNativeSpeech.start({
           language: "pt-BR",
           maxResults: 1,
-          popup: false,
+          prompt: "Fale seu comando financeiro",
+          popup: true,
           partialResults: false,
           contextualStrings: ["ganho", "despesa", "gasto", "meta", "depósito", "salário", "mercado"],
         });
@@ -496,5 +526,13 @@ if (aiAssistant) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !aiAssistantPanel.hidden) setAssistantPanelOpen(false);
   });
+  aiAssistantInput.addEventListener("focus", () => setTimeout(updateAssistantViewport, 80));
+  aiAssistantInput.addEventListener("blur", () => setTimeout(updateAssistantViewport, 160));
+  window.visualViewport?.addEventListener("resize", updateAssistantViewport);
+  window.visualViewport?.addEventListener("scroll", updateAssistantViewport);
+  window.addEventListener("orientationchange", () => setTimeout(() => {
+    assistantViewportBaseline = window.visualViewport?.height || window.innerHeight;
+    updateAssistantViewport();
+  }, 180));
   setupAssistantVoice();
 }

@@ -28,12 +28,17 @@ assert.match(scripts, /src="\/js\/10-assistant\.js"/);
 assert.match(styles, /\.ai-assistant-bubble/);
 assert.match(styles, /\.ai-assistant-backdrop[\s\S]*background:\s*#03080edb/);
 assert.match(styles, /body\.assistant-open\s*\{\s*overflow:\s*hidden/);
+assert.match(styles, /height:\s*calc\(var\(--assistant-viewport-height, 100dvh\) - 16px\)/);
+assert.match(styles, /\.ai-assistant\.keyboard-open \.ai-assistant-suggestions/);
 assert.match(styles, /@media \(max-width: 760px\)/);
 assert.match(styles, /prefers-reduced-motion/);
 
 assert.match(client, /window\.SpeechRecognition \|\| window\.webkitSpeechRecognition/);
 assert.match(client, /Capacitor\?\.Plugins\?\.SpeechRecognition/);
 assert.match(client, /requestPermissions\(\)/);
+assert.match(client, /popup:\s*true/);
+assert.match(client, /window\.visualViewport\?\.addEventListener\("resize", updateAssistantViewport\)/);
+assert.match(client, /if \(!assistantUsesTouchLayout\(\)\) aiAssistantInput\.focus\(\)/);
 assert.match(client, /await askConfirmation\(/);
 assert.match(client, /aiAssistantBackdrop\.hidden = !open/);
 assert.match(client, /classList\.toggle\("assistant-open", open\)/);

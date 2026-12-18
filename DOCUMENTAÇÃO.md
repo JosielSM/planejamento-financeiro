@@ -1350,7 +1350,15 @@ A versão 3.4.2 adiciona uma camada escura e levemente desfocada sobre toda a ap
 
 O painel passa a declarar `aria-modal="true"`. O usuário pode fechá-lo pelo botão X, pela tecla Escape, pela própria bolha ou tocando em qualquer área escurecida. A animação do fundo respeita a preferência do sistema por redução de movimento. O Android usa `versionCode 32`, `versionName 3.4.2`, e o cache PWA usa `planejamento-financeiro-pwa-v3.4.2`.
 
-### 38.29 Hospedagem definitiva
+### 38.29 Versão 3.4.3 — teclado móvel e voz nativa
+
+A versão 3.4.3 estabiliza o painel do assistente durante a abertura e o fechamento do teclado virtual. Em dispositivos de toque, o painel passa a ocupar a área visível informada por `VisualViewport`, mantendo oito pixels de margem e atualizando sua altura conforme o teclado aparece. Ele deixa de alternar entre ancoragem inferior e superior, o que elimina saltos bruscos e cortes nas mensagens. Com o teclado aberto, sugestões e texto auxiliar são ocultados temporariamente para preservar espaço para a conversa, a lista permanece rolada até a mensagem mais recente e a bolha deixa de disputar espaço com o campo.
+
+O assistente não abre mais o teclado automaticamente ao tocar na bolha nem volta a abri-lo após enviar um comando no celular. O foco automático é mantido somente no computador. Mudanças de orientação e deslocamentos do viewport também recalculam a área do chat.
+
+No Android Capacitor, o reconhecimento nativo passa a usar a janela de fala do próprio sistema operacional (`popup: true`) com a instrução **Fale seu comando financeiro**. Esse modo é mais compatível entre fabricantes do que a captura invisível do WebView e devolve o texto reconhecido diretamente ao assistente. O PWA continua usando a API de voz do navegador. O Android usa `versionCode 33`, `versionName 3.4.3`, e o cache PWA usa `planejamento-financeiro-pwa-v3.4.3`.
+
+### 38.30 Hospedagem definitiva
 
 A aplicação utiliza exclusivamente a Cloudflare Workers. Um rollback de versão pode ser feito com `wrangler rollback`; essa operação não altera nem copia os dados do Neon. Não existe configuração de hospedagem alternativa no repositório.
 

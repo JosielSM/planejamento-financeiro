@@ -13,7 +13,7 @@
   },
   "vars": {
     "NODE_ENV": "production",
-    "APP_VERSION": "3.4.2"
+    "APP_VERSION": "3.4.3"
   },
   "ai": {
     "binding": "AI"

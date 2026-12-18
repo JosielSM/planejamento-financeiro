@@ -459,7 +459,7 @@ button:focus {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
   .destination-pie-area {
     grid-template-columns: 1fr;
     justify-items: center;

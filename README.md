@@ -19,6 +19,7 @@ Aplicação web para controle financeiro pessoal, com autenticação individual,
 - Feedback temporário para ações concluídas e falhas de sincronização.
 - Aplicativo Android nativo com Capacitor, interface empacotada e abertura independente do servidor.
 - PWA instalável no iPhone pelo Safari, com ícone, tela de abertura e cache do aplicativo.
+- PWA com composição móvel própria de aplicativo, controles maiores para toque e suporte às áreas seguras do Android e do iPhone.
 - Botão adaptável: baixa o APK no Android e ensina a instalação na Tela de Início no iPhone.
 - Verificação de versão no Android, com aviso e download quando existe um APK mais recente.
 - Download direto do APK pelo botão “Baixar para Android” no site.

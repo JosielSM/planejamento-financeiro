@@ -24,7 +24,7 @@ assert.match(layout, /href="\/css\/assistant\.css"/);
 assert.match(layout, /\{\{assistant\}\}/);
 assert.match(scripts, /src="\/js\/10-assistant\.js"/);
 assert.match(styles, /\.ai-assistant-bubble/);
-assert.match(styles, /@media \(max-width: 640px\)/);
+assert.match(styles, /@media \(max-width: 760px\)/);
 assert.match(styles, /prefers-reduced-motion/);
 
 assert.match(client, /window\.SpeechRecognition \|\| window\.webkitSpeechRecognition/);

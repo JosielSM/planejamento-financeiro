@@ -39,7 +39,13 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
+  html {
+    font-size: 17px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   .toast-region {
     top: auto;
     right: 12px;
@@ -48,7 +54,10 @@
   }
 
   body {
-    padding-bottom: 86px;
+    width: 100%;
+    min-width: 0;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
   }
 
   .panel-heading,
@@ -60,11 +69,21 @@
   .topbar {
     align-items: center;
     gap: 10px;
-    padding: calc(18px + env(safe-area-inset-top)) 16px 18px;
+    min-height: calc(72px + env(safe-area-inset-top));
+    padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+  }
+
+  .topbar > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .topbar h1 {
-    font-size: 1.3rem;
+    overflow: hidden;
+    font-size: 1.25rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .topbar .eyebrow {
@@ -72,8 +91,10 @@
   }
 
   .auth-screen {
-    width: min(100% - 20px, 560px);
-    margin-top: 14px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 12px;
   }
 
   .auth-panel {
@@ -82,6 +103,7 @@
   }
 
   .topbar-actions {
+    flex: 0 0 auto;
     display: flex;
     flex-wrap: nowrap;
     justify-content: flex-end;
@@ -109,8 +131,22 @@
   }
 
   .layout {
-    width: min(100% - 20px, 560px);
-    margin-top: 14px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 12px;
+  }
+
+  .tab-screen,
+  .workspace,
+  .summary-band,
+  .goal-band,
+  .savings-band,
+  .entry-panel,
+  .insights-panel,
+  .records-band {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .app-tabs {
@@ -124,21 +160,21 @@
     grid-template-columns: repeat(5, 1fr);
     gap: 4px;
     margin: 0;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
     border-width: 1px 0 0;
     background: var(--surface);
   }
 
   .tab-button {
-    min-height: 54px;
+    min-height: 58px;
     padding: 6px 2px;
-    font-size: 0.68rem;
-    line-height: 1.05;
+    font-size: 0.74rem;
+    line-height: 1.12;
   }
 
   .tab-button svg {
-    width: 18px;
-    height: 18px;
+    width: 21px;
+    height: 21px;
   }
 
   .summary-band,
@@ -181,11 +217,11 @@
   .metric,
   .month-control {
     min-height: auto;
-    padding: 14px;
+    padding: 15px;
   }
 
   .metric strong {
-    font-size: 1.18rem;
+    font-size: 1.28rem;
   }
 
   .metric {
@@ -201,7 +237,24 @@
   .entry-panel,
   .insights-panel,
   .records-band {
-    padding: 14px;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .month-control,
+  .metric {
+    border-radius: 16px;
+  }
+
+  h2 {
+    font-size: 1.18rem;
+    line-height: 1.25;
+  }
+
+  .section-note,
+  .goal-copy p {
+    font-size: 0.9rem;
+    line-height: 1.45;
   }
 
   .entry-panel.tab-screen.active {
@@ -218,7 +271,7 @@
   }
 
   .action-tile {
-    min-height: 72px;
+    min-height: 84px;
   }
 
   .export-actions {
@@ -226,9 +279,9 @@
   }
 
   .register-card {
-    min-height: 104px;
+    min-height: 116px;
     gap: 6px;
-    padding: 12px;
+    padding: 14px;
   }
 
   .register-card svg {
@@ -237,12 +290,29 @@
   }
 
   .register-card span {
-    font-size: 0.8rem;
+    font-size: 0.92rem;
   }
 
   .register-card strong {
     overflow-wrap: anywhere;
+    font-size: 1.08rem;
+  }
+
+  input,
+  select,
+  textarea {
+    min-height: 48px;
+    padding: 11px 12px;
     font-size: 1rem;
+    border-radius: 11px;
+  }
+
+  .primary-button,
+  .secondary-button,
+  .google-auth-button,
+  .danger-button {
+    min-height: 48px;
+    font-size: 0.96rem;
   }
 
   .donut-wrap {
@@ -254,8 +324,23 @@
   }
 
   .modal-card {
-    max-height: 88vh;
-    padding: 14px;
+    width: 100%;
+    max-height: calc(92dvh - env(safe-area-inset-top));
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+
+  .transaction-modal,
+  .profile-modal {
+    place-items: end center;
+    padding: 0;
+  }
+
+  .profile-card {
+    width: 100%;
+    max-height: calc(92dvh - env(safe-area-inset-top));
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
   }
 
   .system-dialog-card {

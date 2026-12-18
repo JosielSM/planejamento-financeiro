@@ -258,7 +258,7 @@
 @keyframes assistant-spin { to { transform: rotate(360deg); } }
 @keyframes assistant-listening { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--red) 18%, transparent); } }
 
-@media (max-width: 640px) {
+@media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-width: 1024px) {
   .ai-assistant {
     right: 14px;
     bottom: calc(80px + env(safe-area-inset-bottom));
@@ -274,6 +274,12 @@
     width: auto;
     max-height: calc(100dvh - 174px - env(safe-area-inset-top));
   }
+
+  .ai-assistant-heading strong { font-size: 1rem; }
+  .ai-assistant-heading small { font-size: 0.8rem; }
+  .ai-message span { font-size: 0.92rem; }
+  .ai-assistant-suggestions button { min-height: 36px; font-size: 0.8rem; }
+  .ai-assistant-privacy { font-size: 0.76rem; }
 }
 
 @media (max-width: 380px) {

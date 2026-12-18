@@ -1336,7 +1336,15 @@ Os dados financeiros permanentes continuam no Neon. O Workers AI apenas interpre
 
 Os arquivos principais desta versão são `src/views/partials/assistant.html`, `public/css/assistant.css`, `public/js/10-assistant.js` e `scripts/test-assistant-contract.mjs`. O `wrangler.jsonc` declara `"ai": { "binding": "AI" }`, e o service worker inclui os novos recursos no shell offline. O Android usa `versionCode 30`, `versionName 3.4.0`, e o cache PWA usa `planejamento-financeiro-pwa-v3.4.0`.
 
-### 38.27 Hospedagem definitiva
+### 38.27 Versão 3.4.1 — experiência móvel do PWA
+
+A versão 3.4.1 corrige a escala visual do PWA em celulares. O viewport passa a considerar as áreas seguras do aparelho com `viewport-fit=cover`, e o modo móvel deixa de depender somente de uma largura máxima de 640 pixels: ele também é ativado em telas de até 760 pixels e em dispositivos de toque com ponteiro impreciso até 1024 pixels CSS. Isso impede que determinados PWAs e WebViews usem a composição compacta de computador no celular.
+
+No modo móvel, o conteúdo ocupa toda a largura útil, com espaçamento lateral próprio de aplicativo e sem rolagem horizontal. A tipografia base passa a 17 pixels, campos usam pelo menos 48 pixels de altura e tamanho de fonte suficiente para evitar zoom automático no iPhone. Cartões, valores, botões, títulos, abas inferiores e ícones recebem dimensões maiores para leitura e toque. Modais de movimentação e perfil funcionam como painéis inferiores, respeitando as áreas seguras do Android e do iPhone. O painel do assistente também aumenta textos e controles no celular.
+
+O Android usa `versionCode 31`, `versionName 3.4.1`, e o cache PWA usa `planejamento-financeiro-pwa-v3.4.1`. A troca do identificador do cache faz o service worker baixar o CSS corrigido e remover a versão visual anterior.
+
+### 38.28 Hospedagem definitiva
 
 A aplicação utiliza exclusivamente a Cloudflare Workers. Um rollback de versão pode ser feito com `wrangler rollback`; essa operação não altera nem copia os dados do Neon. Não existe configuração de hospedagem alternativa no repositório.
 

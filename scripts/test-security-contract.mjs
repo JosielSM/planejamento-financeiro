@@ -30,6 +30,7 @@ const serviceWorker = await readFile(new URL("../public/service-worker.js", impo
 const dashboardView = await readFile(new URL("../src/views/screens/dashboard.html", import.meta.url), "utf8");
 const recordsView = await readFile(new URL("../src/views/screens/records.html", import.meta.url), "utf8");
 const topbarView = await readFile(new URL("../src/views/partials/topbar.html", import.meta.url), "utf8");
+const layout = await readFile(new URL("../src/views/layout.html", import.meta.url), "utf8");
 
 assert.match(server, /app\.delete\("\/api\/account"/);
 assert.match(server, /DELETE FROM users WHERE id = \$1/);
@@ -117,6 +118,10 @@ assert.match(dashboardStyles, /\.today-expense-band\s*\{[^}]*margin-bottom:\s*20
 assert.match(dashboardStyles, /\.today-expense-band\[open\] \.today-expense-chevron/);
 assert.match(responsiveStyles, /\.register-actions\s*\{\s*grid-template-columns:\s*repeat\(2,/);
 assert.match(responsiveStyles, /\.app-tabs\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*0;[^}]*top:\s*auto;[^}]*z-index:\s*25;[^}]*transform:\s*none;/s);
+assert.match(responsiveStyles, /\(hover:\s*none\) and \(pointer:\s*coarse\) and \(max-width:\s*1024px\)/);
+assert.match(responsiveStyles, /html\s*\{[^}]*font-size:\s*17px;[^}]*text-size-adjust:\s*100%;/s);
+assert.match(responsiveStyles, /input,\s*select,\s*textarea\s*\{[^}]*min-height:\s*48px;[^}]*font-size:\s*1rem;/s);
+assert.match(layout, /width=device-width, initial-scale=1\.0, viewport-fit=cover/);
 assert.match(mobileBuild, /process\.argv\.includes\("--capacitor"\)/);
 assert.match(mobileBuild, /if \(!isCapacitorBuild\)/);
 assert.match(mobileBuild, /if \(isCapacitorBuild\) await rm\(capacitorAssetsDirectory/);

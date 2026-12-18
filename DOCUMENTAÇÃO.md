@@ -1296,7 +1296,13 @@ A versão 3.3.0 torna o cartão **Gastos de hoje** expansível. Ao tocar no resu
 
 Quando não existem despesas na data atual, a área expandida informa **Nenhuma despesa registrada hoje**. O total e a lista são recalculados juntos sempre que os dados da aplicação são renderizados. O Android usa `versionCode 28`, `versionName 3.3.0`, e o cache PWA usa `planejamento-financeiro-pwa-v3.3.0`.
 
-### 38.25 Hospedagem definitiva
+### 38.25 Versão 3.3.1
+
+A versão 3.3.1 reforça a permanência da sessão autenticada. O Firebase Auth passa a declarar explicitamente persistência local, fazendo com que a conta continue conectada após fechar o navegador, encerrar o PWA, colocar o Android em segundo plano ou reiniciar o aparelho. O encerramento normal da sessão permanece restrito ao botão **Sair da conta**; a exclusão da conta também remove a autenticação por ser uma ação definitiva solicitada pelo usuário.
+
+As chamadas à API agora renovam o token Firebase e repetem uma vez a requisição quando recebem `401`. Se o serviço remoto de validação estiver indisponível ou demorar além do limite, o servidor responde `503`, sem confundir falha temporária de conexão com credencial inválida. Enquanto a conexão é recuperada, a interface preserva a conta aberta e usa os dados locais; alterações continuam protegidas na fila de sincronização. O Android usa `versionCode 29`, `versionName 3.3.1`, e o cache PWA usa `planejamento-financeiro-pwa-v3.3.1`.
+
+### 38.26 Hospedagem definitiva
 
 A aplicação utiliza exclusivamente a Cloudflare Workers. Um rollback de versão pode ser feito com `wrangler rollback`; essa operação não altera nem copia os dados do Neon. Não existe configuração de hospedagem alternativa no repositório.
 

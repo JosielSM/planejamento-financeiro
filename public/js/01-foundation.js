@@ -26,17 +26,24 @@ const frequencyLabels = {
 
 const api = {
   async request(path, options = {}) {
-    const idToken = firebaseAuth?.currentUser
-      ? await firebaseAuth.currentUser.getIdToken()
-      : null;
-    const response = await fetch(apiUrl(path), {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
-        ...(options.headers || {}),
-      },
-    });
+    const send = async (forceTokenRefresh = false) => {
+      const idToken = firebaseAuth?.currentUser
+        ? await firebaseAuth.currentUser.getIdToken(forceTokenRefresh)
+        : null;
+      return fetch(apiUrl(path), {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+          ...(options.headers || {}),
+        },
+      });
+    };
+
+    let response = await send();
+    if (response.status === 401 && firebaseAuth?.currentUser) {
+      response = await send(true);
+    }
 
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
@@ -652,6 +659,7 @@ async function initializeFirebase({ allowCachedConfig = false } = {}) {
   }
   if (!window.firebase.apps.length) window.firebase.initializeApp(config);
   firebaseAuth = window.firebase.auth();
+  await firebaseAuth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
   firebaseAuth.languageCode = "pt-BR";
   return firebaseAuth;
 }
@@ -687,7 +695,11 @@ async function loadAuthenticatedUser(firebaseUser) {
   } catch (error) {
     serverConnectionState = "unavailable";
     updateSyncStatus();
-    if (error.status === 401 || error.status === 403) throw error;
+    if (error.status === 403) throw error;
+    loadLocalSnapshot();
+    showApp(loadCachedAccount(firebaseUser));
+    render();
+    refreshIcons();
   }
   return true;
 }

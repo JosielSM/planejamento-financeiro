@@ -18,7 +18,7 @@ const publicDirectory = isCloudflareWorker ? "" : join(projectRoot, "public");
 const viewsDirectory = isCloudflareWorker ? "" : join(moduleDirectory, "views");
 const androidApkPath = isCloudflareWorker ? "" : join(projectRoot, "downloads", "planejamento-financeiro.apk");
 const packageMetadata = isCloudflareWorker
-  ? { version: runtimeEnv.APP_VERSION || "3.3.0" }
+  ? { version: runtimeEnv.APP_VERSION || "3.3.1" }
   : JSON.parse(readFileSync(join(projectRoot, "package.json"), "utf8"));
 
 function loadView(relativePath) {
@@ -338,9 +338,9 @@ async function requireAuth(request, response) {
     return null;
   }
 
-  let firebaseUser;
+  let verificationResponse;
   try {
-    const verificationResponse = await fetch(
+    verificationResponse = await fetch(
       `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(runtimeEnv.FIREBASE_API_KEY)}`,
       {
         method: "POST",
@@ -349,20 +349,32 @@ async function requireAuth(request, response) {
         signal: AbortSignal.timeout(10000),
       },
     );
-    if (!verificationResponse.ok) throw new Error("Token Firebase invalido");
-    const verification = await verificationResponse.json();
-    const verifiedUser = verification.users?.[0];
-    if (!verifiedUser?.localId) throw new Error("Usuario Firebase nao encontrado");
-    firebaseUser = {
-      uid: verifiedUser.localId,
-      email: verifiedUser.email,
-      email_verified: Boolean(verifiedUser.emailVerified),
-      name: verifiedUser.displayName || "",
-    };
   } catch {
+    response.status(503).json({ error: "Autenticacao temporariamente indisponivel" });
+    return null;
+  }
+
+  if (verificationResponse.status >= 500) {
+    response.status(503).json({ error: "Autenticacao temporariamente indisponivel" });
+    return null;
+  }
+  if (!verificationResponse.ok) {
     response.status(401).json({ error: "Login necessario" });
     return null;
   }
+
+  const verification = await verificationResponse.json().catch(() => null);
+  const verifiedUser = verification?.users?.[0];
+  if (!verifiedUser?.localId) {
+    response.status(401).json({ error: "Login necessario" });
+    return null;
+  }
+  const firebaseUser = {
+    uid: verifiedUser.localId,
+    email: verifiedUser.email,
+    email_verified: Boolean(verifiedUser.emailVerified),
+    name: verifiedUser.displayName || "",
+  };
 
   request.firebaseIdToken = idToken;
 

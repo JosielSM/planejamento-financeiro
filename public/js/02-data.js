@@ -131,7 +131,10 @@ async function checkServerConnection({ notify = false } = {}) {
 }
 
 function isRetryableSyncError(error) {
-  return !error?.status || error.status === 429 || error.status >= 500;
+  return !error?.status
+    || (error.status === 401 && Boolean(firebaseAuth?.currentUser))
+    || error.status === 429
+    || error.status >= 500;
 }
 
 function queueMutation(path, options = {}) {
@@ -251,12 +254,14 @@ async function loadFromApi() {
     saveSavingsGoals();
     saveCategories();
   } catch (error) {
-    if (error.status === 401) {
-      showAuth("Entre ou crie um cadastro para acessar seus dados.");
-      return false;
-    }
     loadLocalSnapshot();
-    showToast("Mostrando os dados salvos neste dispositivo.", "info", 4200);
+    if (error.status === 401 && firebaseAuth?.currentUser) {
+      serverConnectionState = "unavailable";
+      updateSyncStatus();
+      showToast("Renovando a conexão. Sua conta continua conectada.", "info", 4200);
+    } else {
+      showToast("Mostrando os dados salvos neste dispositivo.", "info", 4200);
+    }
     return false;
   }
   return true;
